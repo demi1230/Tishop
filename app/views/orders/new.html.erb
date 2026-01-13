@@ -1,0 +1,59 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-6">Checkout</h1>
+
+  <div class="max-w-3xl mx-auto">
+    <%= form_with url: orders_path, method: :post, class: "space-y-6" do |form| %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Shipping Address</h2>
+        
+        <%= fields_for :shipping_address do |address_form| %>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <%= address_form.label :city, class: "block text-sm font-medium mb-2" %>
+              <%= address_form.text_field :city, required: true, class: "w-full border rounded px-3 py-2" %>
+            </div>
+
+            <div>
+              <%= address_form.label :district, class: "block text-sm font-medium mb-2" %>
+              <%= address_form.text_field :district, required: true, class: "w-full border rounded px-3 py-2" %>
+            </div>
+
+            <div class="md:col-span-2">
+              <%= address_form.label :apartment_details, "Address Details", class: "block text-sm font-medium mb-2" %>
+              <%= address_form.text_area :apartment_details, required: true, rows: 3, class: "w-full border rounded px-3 py-2" %>
+            </div>
+
+            <div>
+              <%= address_form.label :phone_number, class: "block text-sm font-medium mb-2" %>
+              <%= address_form.telephone_field :phone_number, required: true, class: "w-full border rounded px-3 py-2" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+        
+        <% @cart.cart_items.each do |item| %>
+          <div class="flex justify-between py-2 border-b">
+            <div>
+              <p class="font-medium"><%= item.product_variant.product.name %></p>
+              <p class="text-sm text-gray-600"><%= item.product_variant.name %> × <%= item.quantity %></p>
+            </div>
+            <p class="font-bold">$<%= number_with_precision(item.subtotal, precision: 2) %></p>
+          </div>
+        <% end %>
+
+        <div class="flex justify-between text-xl font-bold mt-4 pt-4 border-t">
+          <span>Total:</span>
+          <span>$<%= number_with_precision(@cart.total_price, precision: 2) %></span>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <%= form.submit "Place Order", class: "bg-green-600 text-white px-8 py-3 rounded hover:bg-green-700 font-bold" %>
+        <%= link_to "Back to Cart", my_cart_path, class: "bg-gray-200 px-8 py-3 rounded hover:bg-gray-300" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,92 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold"><%= @user.full_name %></h1>
+    <div class="space-x-2">
+      <%= link_to "Edit", edit_user_path(@user), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+      <%= link_to "Back", users_path, class: "bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- User Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4">User Information</h2>
+      <dl class="space-y-3">
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Email</dt>
+          <dd class="mt-1 text-gray-900"><%= @user.email %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Full Name</dt>
+          <dd class="mt-1 text-gray-900"><%= @user.full_name %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Role</dt>
+          <dd class="mt-1">
+            <span class="px-2 py-1 text-xs rounded <%= @user.role == 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800' %>">
+              <%= @user.role.titleize %>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Member Since</dt>
+          <dd class="mt-1 text-gray-900"><%= @user.created_at.strftime("%B %d, %Y") %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Cart Info -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4">Shopping Cart</h2>
+      <% if @user.cart %>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1 capitalize"><%= @user.cart.status %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Items</dt>
+            <dd class="mt-1"><%= @user.cart.total_items %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Total</dt>
+            <dd class="mt-1 font-semibold">$<%= @user.cart.total_price %></dd>
+          </div>
+          <div class="pt-2">
+            <%= link_to "View Cart", edit_admin_cart_path(@user.cart), class: "text-blue-600 hover:underline" %>
+          </div>
+        </dl>
+      <% else %>
+        <p class="text-gray-500">No active cart</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Orders -->
+  <% if @user.orders.any? %>
+    <div class="bg-white shadow-md rounded-lg p-6 mt-6">
+      <h2 class="text-xl font-semibold mb-4">Orders (<%= @user.orders.count %>)</h2>
+      <div class="space-y-3">
+        <% @user.orders.order(created_at: :desc).each do |order| %>
+          <div class="border rounded-lg p-4 hover:shadow-md">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="font-semibold">Order #<%= order.id %></p>
+                <p class="text-sm text-gray-500"><%= order.created_at.strftime("%B %d, %Y %I:%M %p") %></p>
+              </div>
+              <div class="text-right">
+                <p class="font-bold">$<%= order.total_price %></p>
+                <span class="px-2 py-1 text-xs rounded <%= order.status == 'pending' ? 'bg-yellow-100 text-yellow-800' : order.status == 'paid' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' %>">
+                  <%= order.status.titleize %>
+                </span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <%= link_to "View Order", order, class: "text-blue-600 hover:underline text-sm" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

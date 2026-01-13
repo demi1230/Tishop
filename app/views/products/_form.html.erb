@@ -1,0 +1,91 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6"><%= @product.persisted? ? "Edit Product" : "New Product" %></h1>
+
+    <%= form_with model: @product, class: "space-y-6" do |form| %>
+      <% if @product.errors.any? %>
+        <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+          <h3 class="font-bold">Errors:</h3>
+          <ul class="list-disc list-inside">
+            <% @product.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :name, class: "block text-sm font-medium mb-2" %>
+        <%= form.text_field :name, class: "w-full border rounded px-3 py-2" %>
+      </div>
+
+      <div>
+        <%= form.label :description, class: "block text-sm font-medium mb-2" %>
+        <%= form.text_area :description, rows: 4, class: "w-full border rounded px-3 py-2" %>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <%= form.label :category_id, "Category", class: "block text-sm font-medium mb-2" %>
+          <%= form.collection_select :category_id, @categories, :id, :name, 
+              { prompt: "Select a category" }, 
+              class: "w-full border rounded px-3 py-2" %>
+        </div>
+
+        <div>
+          <%= form.label :brand_id, "Brand", class: "block text-sm font-medium mb-2" %>
+          <%= form.collection_select :brand_id, @brands, :id, :name, 
+              { prompt: "Select a brand" }, 
+              class: "w-full border rounded px-3 py-2" %>
+        </div>
+      </div>
+
+      <div class="border-t pt-6">
+        <h3 class="text-xl font-bold mb-4">Product Variants</h3>
+        
+        <%= form.fields_for :product_variants do |variant_form| %>
+          <div class="bg-gray-50 p-4 rounded mb-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <%= variant_form.label :sku, class: "block text-sm font-medium mb-2" %>
+                <%= variant_form.text_field :sku, class: "w-full border rounded px-3 py-2" %>
+              </div>
+
+              <div>
+                <%= variant_form.label :name, "Variant Name", class: "block text-sm font-medium mb-2" %>
+                <%= variant_form.text_field :name, class: "w-full border rounded px-3 py-2" %>
+              </div>
+
+              <div>
+                <%= variant_form.label :price, class: "block text-sm font-medium mb-2" %>
+                <%= variant_form.number_field :price, step: 0.01, class: "w-full border rounded px-3 py-2" %>
+              </div>
+
+              <div>
+                <%= variant_form.label :sale_price, "Sale Price (optional)", class: "block text-sm font-medium mb-2" %>
+                <%= variant_form.number_field :sale_price, step: 0.01, class: "w-full border rounded px-3 py-2" %>
+              </div>
+
+              <div>
+                <%= variant_form.label :stock_quantity, class: "block text-sm font-medium mb-2" %>
+                <%= variant_form.number_field :stock_quantity, class: "w-full border rounded px-3 py-2" %>
+              </div>
+
+              <% if variant_form.object.persisted? %>
+                <div class="flex items-end">
+                  <%= variant_form.check_box :_destroy, class: "mr-2" %>
+                  <%= variant_form.label :_destroy, "Remove", class: "text-sm text-red-600" %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex gap-4">
+        <%= form.submit "Save Product", class: "bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" %>
+        <%= link_to "Cancel", products_path, class: "bg-gray-200 px-6 py-2 rounded hover:bg-gray-300" %>
+      </div>
+    <% end %>
+  </div>
+</div>

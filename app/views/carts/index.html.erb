@@ -1,0 +1,55 @@
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Carts Management</h1>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Created</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% @carts.each do |cart| %>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-gray-900">
+              #<%= cart.id %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <% if cart.user %>
+                <%= link_to cart.user.email, cart.user, class: "text-blue-600 hover:underline" %>
+              <% else %>
+                <span class="text-gray-500">Guest (Session: <%= cart.session_id&.first(8) %>...)</span>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 py-1 text-xs rounded <%= cart.status == 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                <%= cart.status.titleize %>
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-gray-500">
+              <%= cart.total_items %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap font-semibold">
+              $<%= cart.total_price %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-gray-500 text-sm">
+              <%= cart.created_at.strftime("%b %d, %Y") %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <%= link_to "View", edit_admin_cart_path(cart), class: "text-blue-600 hover:underline mr-3" %>
+              <%= button_to "Delete", admin_cart_path(cart), method: :delete, data: { confirm: "Are you sure?" }, class: "text-red-600 hover:underline" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

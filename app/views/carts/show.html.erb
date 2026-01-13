@@ -1,0 +1,99 @@
+<div class="container mx-auto px-4 py-8" data-controller="cart">
+  <h1 class="text-3xl font-bold mb-6">Shopping Cart</h1>
+
+  <% if @cart_items.empty? %>
+    <div class="bg-white shadow rounded-lg p-8 text-center">
+      <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
+      <%= link_to "Continue Shopping", products_path, class: "bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Cart Items -->
+      <div class="lg:col-span-2">
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+          <% @cart_items.each do |item| %>
+            <div class="border-b p-6 flex items-center gap-4" data-cart-target="item" data-item-id="<%= item.id %>">
+              <div class="flex-1">
+                <h3 class="font-bold text-lg">
+                  <%= link_to item.product_variant.product.name, product_path(item.product_variant.product), class: "text-blue-600 hover:underline" %>
+                </h3>
+                <p class="text-gray-600 text-sm"><%= item.product_variant.name %></p>
+                <p class="text-gray-500 text-sm">SKU: <%= item.product_variant.sku %></p>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <!-- Quantity Control -->
+                <div class="flex items-center border rounded">
+                  <button 
+                    type="button"
+                    data-action="click->cart#decreaseQuantity"
+                    data-item-id="<%= item.id %>"
+                    class="px-3 py-1 hover:bg-gray-100"
+                  >-</button>
+                  <input 
+                    type="number" 
+                    value="<%= item.quantity %>"
+                    min="1"
+                    max="<%= item.product_variant.stock_quantity %>"
+                    data-cart-target="quantity"
+                    data-action="change->cart#updateQuantity"
+                    data-item-id="<%= item.id %>"
+                    class="w-16 text-center border-x py-1"
+                  >
+                  <button 
+                    type="button"
+                    data-action="click->cart#increaseQuantity"
+                    data-item-id="<%= item.id %>"
+                    class="px-3 py-1 hover:bg-gray-100"
+                  >+</button>
+                </div>
+
+                <!-- Price -->
+                <div class="w-24 text-right">
+                  <p class="font-bold" data-cart-target="subtotal">
+                    $<%= number_with_precision(item.subtotal, precision: 2) %>
+                  </p>
+                  <p class="text-sm text-gray-500">
+                    $<%= item.product_variant.current_price %> each
+                  </p>
+                </div>
+
+                <!-- Remove Button -->
+                <%= button_to "×", cart_item_path(item), 
+                    method: :delete,
+                    data: { 
+                      turbo_confirm: "Remove this item?",
+                      action: "cart#removeItem"
+                    },
+                    class: "text-red-600 text-2xl font-bold hover:text-red-800" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="lg:col-span-1">
+        <div class="bg-white shadow rounded-lg p-6 sticky top-4">
+          <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+          
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Items:</span>
+              <span data-cart-target="totalItems"><%= @cart.total_items %></span>
+            </div>
+            <div class="flex justify-between text-lg font-bold border-t pt-2">
+              <span>Total:</span>
+              <span data-cart-target="totalPrice">$<%= number_with_precision(@cart.total_price, precision: 2) %></span>
+            </div>
+          </div>
+
+          <%= link_to "Proceed to Checkout", new_order_path, 
+              class: "block w-full bg-green-600 text-white text-center px-6 py-3 rounded hover:bg-green-700 font-bold" %>
+          <%= link_to "Continue Shopping", products_path, 
+              class: "block w-full text-center text-blue-600 mt-4 hover:underline" %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

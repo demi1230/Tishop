@@ -1,0 +1,41 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold"><%= @brand.name %></h1>
+    <div class="space-x-2">
+      <%= link_to "Edit", edit_brand_path(@brand), class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+      <%= link_to "Back", brands_path, class: "bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700" %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <dl class="grid grid-cols-1 gap-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Name</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= @brand.name %></dd>
+      </div>
+      
+      <% if @brand.website_url.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Website</dt>
+          <dd class="mt-1 text-lg">
+            <%= link_to @brand.website_url, @brand.website_url, target: "_blank", class: "text-blue-600 hover:underline" %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
+  <% if @brand.products.any? %>
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4">Products (<%= @brand.products.count %>)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @brand.products.each do |product| %>
+          <div class="border rounded-lg p-4 hover:shadow-md">
+            <%= link_to product.name, product, class: "text-blue-600 hover:underline font-medium" %>
+            <p class="text-sm text-gray-500 mt-1"><%= product.category.name %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

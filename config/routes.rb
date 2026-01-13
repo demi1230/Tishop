@@ -1,0 +1,30 @@
+Rails.application.routes.draw do
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
+  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
+  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Root path
+  root "products#index"
+
+  # Admin CRUD resources
+  resources :categories
+  resources :brands
+  resources :users
+  resources :carts, except: [:new, :create], as: :admin_carts, path: 'admin/carts'
+  resources :orders
+  
+  # Products with nested variants
+  resources :products do
+    resources :product_variants, path: 'variants'
+  end
+
+  # User cart and checkout flow
+  get 'cart', to: 'carts#show', as: :my_cart
+  resources :cart_items, only: [:create, :update, :destroy]
+end
